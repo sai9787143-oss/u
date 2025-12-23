@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VConnect Office - 360° Virtual Tour</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* =========================
+   MOBILE RESPONSIVE FIX
+   ========================= */
+@media (max-width: 768px) {
+
+    /* Logo */
+    .logo-box {
+        padding: 6px 10px;
+        font-size: 14px;
+    }
+    .logo-box small {
+        font-size: 10px;
+    }
+
+    /* Top dropdown */
+    .drop-btn {
+        padding: 8px 14px;
+        font-size: 11px;
+    }
+
+    .dropdown-content {
+        min-width: 160px;
+    }
+
+    .dropdown-content button {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    /* Left controls */
+    .controls-left-wrapper {
+        top: 70px;
+        left: 8px;
+    }
+
+    .control-box {
+        padding: 10px;
+        gap: 10px;
+    }
+
+    .control-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 18px;
+    }
+
+    .hide-top-btn {
+        height: 34px;
+        font-size: 10px;
+    }
+
+    /* D-pad */
+    .dpad {
+        width: 100px;
+        height: 100px;
+        gap: 6px;
+        padding: 6px;
+    }
+
+    .dpad-btn {
+        font-size: 14px;
+    }
+
+    .dpad-btn.center {
+        font-size: 16px;
+    }
+
+    /* Bottom carousel */
+    .carousel-container {
+        padding: 14px;
+    }
+
+    .thumb-img {
+        width: 160px;
+        height: 90px;
+    }
+
+    .thumb-txt {
+        font-size: 11px;
+    }
+
+    .toggle-tab {
+        width: 65px;
+        height: 32px;
+        font-size: 20px;
+        top: -32px;
+    }
+
+    /* Hotspot buttons */
+    .hotspot {
+        padding: 8px 14px;
+        font-size: 11px;
+        border-radius: 20px;
+    }
+}
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --background: #0f172a;
+            --foreground: #f8fafc;
+            --primary: #475569; /* Changed Global Primary to Grey */
+            --accent-grey: #1e293b;
+            --light-grey: #94a3b8;
+            --success: #166534;
+        }
+
+        html, body { height: 100%; width: 100%; overflow: hidden; font-family: 'Montserrat', sans-serif; background: var(--background); color: var(--foreground); }
+        .tour-container { position: relative; width: 100%; height: 100%; overflow: hidden; }
+
+        /* Logo */
+        .logo { position: absolute; top: 15px; left: 15px; z-index: 1000; pointer-events: none; }
+        .logo-box {
+            background: linear-gradient(135deg, var(--success), #14532d);
+            padding: 10px 15px; border-radius: 8px; color: white; font-weight: 700; border: 2px solid #22c55e;
+        }
+        .logo-box small { display: block; font-size: 0.6rem; color: #fbbf24; }
+
+        /* Top Dropdown - Grey Theme */
+        .dropdown-container { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); z-index: 1001; }
+        .drop-btn {
+            background: var(--primary); color: white; padding: 12px 24px; border: 1px solid rgba(255,255,255,0.2); 
+            border-radius: 6px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.3); 
+            font-size: 13px; letter-spacing: 0.5px; transition: 0.3s;
+        }
+        .drop-btn:hover { background: var(--accent-grey); }
+
+        .dropdown-content {
+            display: none; position: absolute; top: 50px; left: 50%; transform: translateX(-50%);
+            background: white; min-width: 200px; border-radius: 8px; overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .dropdown-content.show { display: block; }
+        .dropdown-content button {
+            width: 100%; padding: 14px; border: none; background: none; text-align: left;
+            font-family: 'Montserrat'; cursor: pointer; border-bottom: 1px solid #f1f5f9; color: #1e293b; font-weight: 500;
+        }
+        .dropdown-content button:hover { background: #f8fafc; color: var(--primary); }
+
+        /* Left Control Panel */
+        #showLeft { 
+            position: absolute; left: 15px; top: 100px; z-index: 999; display: none; 
+            width: 60px; height: 60px; font-size: 24px;
+        }
+        
+        .controls-left-wrapper {
+            position: absolute; top: 100px; left: 15px; z-index: 1000;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .controls-left-wrapper.hidden { transform: translateX(-150%); }
+
+        .control-box {
+            background: rgba(255, 255, 255, 0.05); padding: 15px; border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(8px);
+            display: flex; flex-direction: column; gap: 15px;
+        }
+
+        .control-btn {
+            width: 55px; height: 55px; border-radius: 12px; background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.2); color: white; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; font-size: 24px; transition: 0.2s;
+        }
+        .control-btn:hover { background: var(--primary); border-color: white; transform: scale(1.05); }
+
+        .hide-top-btn {
+            background: #334155; font-size: 11px; font-weight: 800; height: 40px; text-transform: uppercase;
+        }
+
+        .dpad {
+            width: 140px; height: 140px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+            padding: 10px; border-radius: 15px; background: rgba(0,0,0,0.2);
+        }
+        .dpad-btn {
+            background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);
+            color: white; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+        .dpad-btn.center { background: #fbbf24; color: #000; font-weight: 800; font-size: 22px; }
+
+        /* Bottom Carousel - Grey V Toggle */
+        .carousel-bottom-wrapper {
+            position: absolute; bottom: 0; left: 50%; 
+            transform: translateX(-50%) translateY(0);
+            z-index: 1000; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            padding-bottom: 20px;
+        }
+        .carousel-bottom-wrapper.hidden { transform: translateX(-50%) translateY(100%); }
+
+        .toggle-tab {
+            position: absolute; top: -40px; left: 50%; transform: translateX(-50%);
+            background: var(--primary); /* Changed "V" button to Grey */
+            color: white; width: 85px; height: 40px;
+            border-radius: 15px 15px 0 0; border: 1px solid rgba(255,255,255,0.2); 
+            cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 26px;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.2); transition: 0.3s ease;
+        }
+        .toggle-tab:hover { background: var(--accent-grey); }
+        .toggle-tab.is-hidden { background: #334155 !important; }
+
+        .carousel-container {
+            display: flex; flex-direction: row; align-items: center;
+            background: rgba(255, 255, 255, 0.05); padding: 25px; border-radius: 25px; 
+            backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2);
+        }
+        #thumbRail { display: flex; flex-direction: row; gap: 20px; }
+        .thumb-box { cursor: pointer; position: relative; text-align: center; transition: 0.3s; }
+        .thumb-img { width: 280px; height: 160px; object-fit: cover; border-radius: 12px; border: 4px solid transparent; transition: 0.3s; }
+        .thumb-box.active .thumb-img { border-color: var(--primary); transform: scale(1.05); }
+        .thumb-txt { font-size: 14px; color: white; margin-top: 10px; font-weight: 800; text-transform: uppercase; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+
+        /* Hotspots - Grey Theme */
+        .panorama-container { position: relative; width: 100%; height: 100%; overflow: hidden; cursor: grab; z-index: 1; }
+        .panorama-img { position: absolute; pointer-events: none; will-change: transform; transition: opacity 0.4s; }
+        
+        #hotspotsRoot { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 500; }
+        .hotspot {
+            pointer-events: auto; position: absolute; transform: translate(-50%, -50%); cursor: pointer;
+            background: var(--primary); /* Changed "Enter Reception" to Grey */
+            color: white; padding: 12px 24px; border-radius: 30px;
+            font-weight: 700; border: 2px solid white; box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            animation: pulse 2s infinite; font-size: 13px; text-transform: uppercase;
+        }
+        @keyframes pulse { 0% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.08); } 100% { transform: translate(-50%, -50%) scale(1); } }
+
+        .loader { position: absolute; inset: 0; background: var(--background); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 2000; }
+        .hidden-el { display: none !important; }
+        /* ===============================
+   MOBILE UI CLEANUP (IMPORTANT)
+   =============================== */
+@media (max-width: 768px) {
+
+    /* Make panorama area priority */
+    .panorama-container {
+        height: 100vh;
+    }
+
+    /* LEFT CONTROL PANEL */
+    .controls-left-wrapper {
+        top: 60px;
+        left: 6px;
+    }
+
+    .control-box {
+        padding: 8px;
+        gap: 8px;
+        border-radius: 14px;
+        background: rgba(0, 0, 0, 0.35);
+    }
+
+    .control-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 16px;
+        border-radius: 10px;
+    }
+
+    .hide-top-btn {
+        height: 30px;
+        font-size: 9px;
+        padding: 0;
+    }
+
+    /* D-PAD smaller */
+    .dpad {
+        width: 90px;
+        height: 90px;
+        padding: 6px;
+        gap: 5px;
+    }
+
+    .dpad-btn {
+        font-size: 13px;
+    }
+
+    .dpad-btn.center {
+        font-size: 15px;
+    }
+
+    /* TOP DROPDOWN */
+    .drop-btn {
+        padding: 7px 12px;
+        font-size: 11px;
+        border-radius: 6px;
+    }
+
+    /* BOTTOM CAROUSEL — THIS IS BIG ISSUE */
+    .carousel-bottom-wrapper {
+        padding-bottom: 8px;
+    }
+
+    .carousel-container {
+        padding: 10px;
+        border-radius: 18px;
+    }
+
+    .thumb-img {
+        width: 140px;
+        height: 78px;
+        border-radius: 10px;
+    }
+
+    .thumb-txt {
+        font-size: 10px;
+        margin-top: 6px;
+    }
+
+    .toggle-tab {
+        width: 60px;
+        height: 30px;
+        font-size: 18px;
+        top: -30px;
+    }
+
+    /* HOTSPOTS */
+    .hotspot {
+        padding: 6px 12px;
+        font-size: 10px;
+        border-radius: 18px;
+    }
+}
+/* ===============================
+   MOBILE TOP BAR FIX
+   =============================== */
+@media (max-width: 768px) {
+
+    .logo {
+        top: 10px;
+        left: 10px;
+        position: fixed;
+        z-index: 1100;
+    }
+
+    .dropdown-container {
+        top: 60px;                 /* move BELOW logo */
+        left: 10px;
+        transform: none;
+        position: fixed;
+        z-index: 1100;
+    }
+
+    .drop-btn {
+        width: auto;
+        padding: 8px 14px;
+        font-size: 11px;
+    }
+}
+/* ===============================
+   MOBILE BOTTOM CAROUSEL SCROLL
+   =============================== */
+@media (max-width: 768px) {
+
+    #thumbRail {
+        overflow-x: auto;
+        overflow-y: hidden;
+        display: flex;
+        gap: 14px;
+        padding-bottom: 6px;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .thumb-box {
+        flex: 0 0 auto;
+        scroll-snap-align: center;
+    }
+
+    /* hide scrollbar (clean look) */
+    #thumbRail::-webkit-scrollbar {
+        display: none;
+    }
+}
+/* ===============================
+   MOBILE – CENTER EXPLORE BUTTON
+   =============================== */
+@media (max-width: 768px) {
+
+    .dropdown-container {
+        position: fixed;
+        top: 60px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1200;
+        width: auto;
+    }
+
+    .drop-btn {
+        padding: 8px 16px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+}
+/* ===============================
+   MOBILE – THUMBNAIL SCROLL FIX
+   =============================== */
+@media (max-width: 768px) {
+
+    .carousel-container {
+        overflow: hidden; /* important */
+    }
+
+    #thumbRail {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        gap: 14px;
+        padding-bottom: 8px;
+
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x mandatory;
+    }
+
+    .thumb-box {
+        flex: 0 0 auto;
+        scroll-snap-align: center;
+    }
+
+    /* Hide scrollbar (clean look) */
+    #thumbRail::-webkit-scrollbar {
+        display: none;
+    }
+}
+/* =====================================
+   MOBILE FINAL UI FIX (IMPORTANT)
+   ===================================== */
+@media (max-width: 768px) {
+
+    /* ---------- TOP BRANDING ---------- */
+    .logo {
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        z-index: 1300;
+    }
+
+    .logo-box {
+        padding: 6px 10px;
+        font-size: 13px;
+        border-radius: 8px;
+    }
+
+    .logo-box small {
+        font-size: 9px;
+    }
+
+    /* ---------- EXPLORE LOCATIONS ---------- */
+    .dropdown-container {
+        position: fixed;
+        top: 58px;                 /* clear gap from logo */
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1300;
+    }
+
+    .drop-btn {
+        padding: 6px 14px;         /* SMALLER */
+        font-size: 11px;
+        border-radius: 6px;
+        letter-spacing: 0.3px;
+    }
+
+    /* ---------- LEFT CONTROL PANEL ---------- */
+    .controls-left-wrapper {
+        top: 110px;
+        left: 6px;
+    }
+
+    /* ---------- BOTTOM CAROUSEL ---------- */
+    .carousel-bottom-wrapper {
+        padding-bottom: 6px;
+    }
+
+    .carousel-container {
+        padding: 8px;
+        overflow: hidden;          /* allow inner scroll */
+    }
+
+    /* THIS IS THE REAL SCROLL FIX */
+    #thumbRail {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 12px;
+
+        overflow-x: auto;
+        overflow-y: hidden;
+
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x mandatory;
+
+        padding-bottom: 6px;
+    }
+
+    .thumb-box {
+        flex: 0 0 auto;
+        scroll-snap-align: center;
+    }
+
+    .thumb-img {
+        width: 135px;
+        height: 75px;
+        border-radius: 10px;
+    }
+
+    .thumb-txt {
+        font-size: 10px;
+        margin-top: 5px;
+    }
+
+    /* Hide scrollbar (clean look) */
+    #thumbRail::-webkit-scrollbar {
+        display: none;
+    }
+}
+/* =====================================
+   MOBILE TOP BAR – SAME HEIGHT ALIGNMENT
+   ===================================== */
+@media (max-width: 768px) {
+
+    /* TOP BAR WRAPPER EFFECT (logical layout) */
+    .logo {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        z-index: 1400;
+    }
+
+    .logo-box {
+        padding: 6px 10px;
+        font-size: 13px;
+        border-radius: 8px;
+        line-height: 1.2;
+    }
+
+    .logo-box small {
+        font-size: 9px;
+    }
+
+    /* EXPLORE LOCATIONS — SAME HEIGHT AS LOGO */
+    .dropdown-container {
+        position: fixed;
+        top: 12px;                 /* 🔥 SAME TOP VALUE */
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1400;
+        display: flex;
+        align-items: center;       /* vertical alignment */
+    }
+
+    .drop-btn {
+        height: 36px;              /* 🔥 MATCH LOGO HEIGHT */
+        padding: 0 14px;
+        font-size: 11px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+    }
+}
+/* ===============================
+   TOUCH FIX (CRITICAL)
+   =============================== */
+
+/* Allow normal touch everywhere */
+body {
+    touch-action: manipulation;
+}
+
+/* Block gestures ONLY on panorama */
+#panoWrap {
+    touch-action: none;
+}
+
+/* Explicitly allow swipe on thumbnails */
+#thumbRail {
+    touch-action: pan-x;
+}
+/* =========================================
+   MOBILE SWIPEABLE THUMBNAIL FIX (FINAL)
+   ========================================= */
+@media (max-width: 768px) {
+
+    /* 1. Ensure the Wrapper takes full width so scroll works */
+    .carousel-bottom-wrapper {
+        width: 100%;
+        max-width: 100vw;
+        bottom: 0;
+        padding: 0 10px 20px 10px; /* Padding from screen edges */
+        box-sizing: border-box;
+        left: 0;
+        transform: none; /* Reset transform centering to use normal layout */
+    }
+
+    /* 2. The Container holding the rail */
+    .carousel-container {
+        display: block; /* Switch from flex to block to allow inner scroll */
+        width: 100%;
+        padding: 10px;
+        background: rgba(0, 0, 0, 0.5); /* Make background distinct */
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        overflow: hidden; /* Hide vertical overflow */
+    }
+
+    /* 3. The Actual Scrollable Rail */
+    #thumbRail {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap !important; /* CRITICAL: Forces single line */
+        gap: 15px;
+        
+        /* SCROLLING PHYSICS */
+        overflow-x: auto !important; /* CRITICAL: Enables scrolling */
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch; /* Smooth scrolling for iOS */
+        scroll-snap-type: x mandatory; /* Snaps images into place */
+        
+        /* INTERACTION */
+        pointer-events: auto;
+        touch-action: pan-x; /* Explicitly tell browser this area is for horizontal scrolling */
+        padding-bottom: 5px; /* Space for scrollbar */
+        width: 100%;
+    }
+
+    /* 4. Individual Thumbnails */
+    .thumb-box {
+        flex: 0 0 auto; /* CRITICAL: Prevents images from shrinking to fit */
+        width: 140px; /* Fixed width for consistency */
+        scroll-snap-align: start; /* Align to start when scrolling stops */
+    }
+
+    .thumb-img {
+        width: 100%; /* Fill the box */
+        height: 80px;
+        border-radius: 8px;
+        pointer-events: none; /* Prevent image drag interfering with scroll */
+    }
+
+    .thumb-txt {
+        font-size: 10px;
+        margin-top: 5px;
+    }
+
+    /* 5. Hide the scrollbar for clean look */
+    #thumbRail::-webkit-scrollbar {
+        display: none;
+    }
+    #thumbRail {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    /* 6. Adjust the Toggle Tab Position */
+    .toggle-tab {
+        top: -35px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 35px;
+        font-size: 20px;
+    }
+}
+
+    </style>
+</head>
+<body>
+
+    <div class="tour-container" id="mainTour">
+        <div class="logo">
+            <div class="logo-box">VConnect<small>Virtual Studio</small></div>
+        </div>
+
+        <div class="dropdown-container">
+            <button class="drop-btn" onclick="toggleDrop()">EXPLORE LOCATIONS ▼</button>
+            <div class="dropdown-content" id="navMenu">
+                <button onclick="changeScene('main')">Street View</button>
+                <button onclick="changeScene('reception')">Reception Area</button>
+                <button onclick="changeScene('shooting')">Shooting Studio</button>
+                <button onclick="changeScene('training')">Training Room</button>
+            </div>
+        </div>
+
+        <button id="showLeft" class="control-btn" onclick="toggleSidebar(false)">👁</button>
+
+        <div class="controls-left-wrapper" id="leftWrapper">
+            <div class="control-box">
+                <button class="control-btn hide-top-btn" onclick="toggleSidebar(true)">HIDE</button>
+                <button class="control-btn" onclick="changeScene('main')">🏠</button>
+                <button class="control-btn" onclick="adjustZoom(0.2)">➕</button>
+                <button class="control-btn" onclick="adjustZoom(-0.2)">➖</button>
+                <button class="control-btn" id="rotateToggle" onclick="toggleRotation()">⏸</button>
+                <button class="control-btn" onclick="toggleFullscreen()">⛶</button>
+                
+                <div class="dpad">
+                    <button class="dpad-btn" style="grid-column:2" onclick="manualMove(0, 120)">▲</button>
+                    <button class="dpad-btn" style="grid-column:1; grid-row:2" onclick="manualMove(120, 0)">◀</button>
+                    <button class="dpad-btn center" style="grid-column:2; grid-row:2" onclick="resetCam()">⟳</button>
+                    <button class="dpad-btn" style="grid-column:3; grid-row:2" onclick="manualMove(-120, 0)">▶</button>
+                    <button class="dpad-btn" style="grid-column:2; grid-row:3" onclick="manualMove(0, -120)">▼</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="carousel-bottom-wrapper" id="bottomWrapper">
+            <button class="toggle-tab" id="bottomToggle" onclick="toggleBottomPanel()">∨</button>
+            <div class="carousel-container">
+                <div id="thumbRail"></div>
+            </div>
+        </div>
+
+        <div class="panorama-container" id="panoWrap">
+            <img src="" class="panorama-img" id="panoImg">
+            <div id="hotspotsRoot"></div>
+        </div>
+
+        <div class="loader" id="pageLoader">
+            <div style="font-size: 24px; font-weight: 800; color: white;">VConnect 360</div>
+        </div>
+    </div>
+
+    <script>
+        const sceneData = {
+            main: { id: 'main', name: 'Street View', img: 'images/office.jpeg', spots: [{ lbl: 'Enter Reception', x: 50, y: 55, to: 'reception' }], view: { x: 0, y: 0, z: 1.2 } },
+            reception: { id: 'reception', name: 'Reception Area', img: 'images/reception.jpeg', spots: [
+                { lbl: 'Shooting Studio', x: 75, y: 50, to: 'shooting' },
+                { lbl: 'Training Room', x: 25, y: 50, to: 'training' }
+            ], view: { x: 0, y: 0, z: 1.3 } },
+            shooting: { id: 'shooting', name: 'Shooting Studio', img: 'images/shooting.jpeg', spots: [{ lbl: 'Back to Reception', x: 50, y: 80, to: 'reception' }], view: { x: 0, y: 0, z: 1.5 } },
+            training: { id: 'training', name: 'Training Room', img: 'images/training.jpeg', spots: [{ lbl: 'Back to Reception', x: 50, y: 80, to: 'reception' }], view: { x: 0, y: 0, z: 1.5 } }
+        };
+
+        let activeScene = 'main';
+        let camState = { x: 0, y: 0, z: 1.2 };
+        let autoDrive = true;
+        let dragging = false;
+        let startPos = { x: 0, y: 0 };
+
+        function init() {
+            renderThumbs();
+            changeScene('main');
+            runLoop();
+            
+            
+            const wrap = document.getElementById('panoWrap');
+            // 🖱️ Mouse wheel zoom (Desktop)
+wrap.addEventListener('wheel', (e) => {
+    e.preventDefault(); // stop page scroll
+
+    const zoomSpeed = 0.15;
+    if (e.deltaY < 0) {
+        // Scroll UP → Zoom IN
+        camState.z += zoomSpeed;
+    } else {
+        // Scroll DOWN → Zoom OUT
+        camState.z -= zoomSpeed;
+    }
+
+    camState.z = Math.max(0.8, Math.min(3.5, camState.z));
+    refresh();
+}, { passive: false });
+
+            const onStart = (px, py) => { dragging = true; startPos = { x: px - camState.x, y: py - camState.y }; };
+            const onMove = (px, py) => { if (!dragging) return; camState.x = px - startPos.x; camState.y = py - startPos.y; refresh(); };
+
+            wrap.onmousedown = (e) => onStart(e.clientX, e.clientY);
+            window.onmousemove = (e) => onMove(e.clientX, e.clientY);
+            window.onmouseup = () => dragging = false;
+            wrap.ontouchstart = (e) => onStart(e.touches[0].clientX, e.touches[0].clientY);
+            wrap.ontouchmove = (e) => onMove(e.touches[0].clientX, e.touches[0].clientY);
+            wrap.ontouchend = () => dragging = false;
+            // 🤏 Pinch zoom (Mobile)
+let lastTouchDistance = null;
+
+wrap.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2) {
+        e.preventDefault();
+
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (lastTouchDistance) {
+            const diff = distance - lastTouchDistance;
+            camState.z += diff * 0.002;
+            camState.z = Math.max(0.8, Math.min(3.5, camState.z));
+            refresh();
+        }
+
+        lastTouchDistance = distance;
+    }
+}, { passive: false });
+
+wrap.addEventListener('touchend', () => {
+    lastTouchDistance = null;
+});
+const thumbRail = document.getElementById('thumbRail');
+    
+    thumbRail.addEventListener('touchmove', (e) => {
+        e.stopPropagation(); // Stop the event from reaching the panorama
+    }, { passive: false });
+
+    thumbRail.addEventListener('touchstart', (e) => {
+        e.stopPropagation(); // Stop the start event too
+    }, { passive: true });
+
+        }
+
+        function toggleBottomPanel() {
+            const wrapper = document.getElementById('bottomWrapper');
+            const btn = document.getElementById('bottomToggle');
+            const isHidden = wrapper.classList.toggle('hidden');
+            if (isHidden) {
+                btn.textContent = '∧';
+                btn.classList.add('is-hidden');
+            } else {
+                btn.textContent = '∨';
+                btn.classList.remove('is-hidden');
+            }
+        }
+
+        function toggleSidebar(hide) {
+            document.getElementById('leftWrapper').classList.toggle('hidden', hide);
+            document.getElementById('showLeft').style.display = hide ? 'flex' : 'none';
+        }
+
+        function toggleDrop() { document.getElementById('navMenu').classList.toggle('show'); }
+        window.onclick = (e) => { if (!e.target.matches('.drop-btn')) document.getElementById('navMenu').classList.remove('show'); };
+
+        function changeScene(id) {
+            document.getElementById('pageLoader').classList.remove('hidden-el');
+            activeScene = id;
+            const data = sceneData[id];
+            const img = document.getElementById('panoImg');
+            img.src = data.img;
+            camState = { ...data.view };
+            img.onload = () => {
+                document.getElementById('pageLoader').classList.add('hidden-el');
+                drawSpots();
+                refresh();
+                syncThumbs();
+            };
+        }
+
+        function renderThumbs() {
+            const rail = document.getElementById('thumbRail');
+            Object.values(sceneData).forEach(s => {
+                const b = document.createElement('div');
+                b.className = 'thumb-box';
+                b.dataset.id = s.id;
+                b.onclick = () => changeScene(s.id);
+                b.innerHTML = `<img src="${s.img}" class="thumb-img"><div class="thumb-txt">${s.name}</div>`;
+                rail.appendChild(b);
+            });
+        }
+
+        function syncThumbs() {
+            document.querySelectorAll('.thumb-box').forEach(t => t.classList.toggle('active', t.dataset.id === activeScene));
+        }
+
+        function drawSpots() {
+            const root = document.getElementById('hotspotsRoot');
+            root.innerHTML = '';
+            sceneData[activeScene].spots.forEach(s => {
+                const h = document.createElement('div');
+                h.className = 'hotspot';
+                h.innerHTML = s.lbl;
+                h.onclick = (e) => { e.stopPropagation(); changeScene(s.to); };
+                h.dataset.hx = s.x; h.dataset.hy = s.y;
+                root.appendChild(h);
+            });
+        }
+
+        function refresh() {
+            const img = document.getElementById('panoImg');
+            const box = document.getElementById('panoWrap').getBoundingClientRect();
+            img.style.height = (box.height * camState.z) + 'px';
+            img.style.transform = `translate(${camState.x}px, ${camState.y}px)`;
+            document.querySelectorAll('.hotspot').forEach(h => {
+                h.style.left = (box.width * (h.dataset.hx / 100) * camState.z) + camState.x + 'px';
+                h.style.top = (box.height * (h.dataset.hy / 100) * camState.z) + camState.y + 'px';
+            });
+        }
+
+        function runLoop() {
+            if (autoDrive && !dragging) { camState.x -= 1.2; refresh(); }
+            requestAnimationFrame(runLoop);
+        }
+
+        function manualMove(x, y) { camState.x += x; camState.y += y; refresh(); }
+        function adjustZoom(v) { camState.z = Math.max(0.8, Math.min(3.5, camState.z + v)); refresh(); }
+        function resetCam() { camState = { ...sceneData[activeScene].view }; refresh(); }
+        function toggleRotation() { 
+            autoDrive = !autoDrive; 
+            document.getElementById('rotateToggle').textContent = autoDrive ? '⏸' : '▶'; 
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+            else document.exitFullscreen();
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
